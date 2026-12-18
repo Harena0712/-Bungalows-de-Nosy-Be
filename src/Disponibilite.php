@@ -27,7 +27,7 @@ final class Disponibilite
         self::verifierSejour($arrivee, $depart);
         $requete = $db->prepare(
             'SELECT * FROM reservation
-             WHERE bungalow_id = :bungalow
+             WHERE id_bungalow = :bungalow
                AND statut = :statut
                AND arrivee < :depart
                AND depart > :arrivee
@@ -49,7 +49,7 @@ final class Disponibilite
         self::verifierSejour($arrivee, $depart);
         $requete = $db->prepare(
             'SELECT * FROM fermeture
-             WHERE bungalow_id = :bungalow
+             WHERE id_bungalow = :bungalow
                AND debut < :depart
                AND fin > :arrivee
              ORDER BY debut'
