@@ -7,6 +7,13 @@ CREATE TABLE bungalow (
     prix_base INTEGER NOT NULL CHECK (prix_base > 0)   -- en ariary, par nuit
 );
 
+CREATE TABLE regle_remise (
+    categorie   TEXT    NOT NULL CHECK (categorie IN ('LONGUE_DUREE', 'FIDELITE')),
+    seuil       INTEGER NOT NULL CHECK (seuil > 0),
+    pourcentage INTEGER NOT NULL CHECK (pourcentage BETWEEN 0 AND 100),
+    PRIMARY KEY (categorie, seuil)
+);
+
 -- Période de fermeture : nuits de `debut` (inclus) à `fin` (exclu).
 -- `fin` est donc le premier jour où une arrivée redevient possible.
 CREATE TABLE fermeture (
@@ -38,3 +45,12 @@ CREATE TABLE reservation (
     CHECK (depart > arrivee)
 );
 CREATE INDEX idx_reservation_bungalow ON reservation(id_bungalow, arrivee, depart);
+
+
+CREATE TABLE IF NOT EXISTS saison (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    debut TEXT NOT NULL,
+    fin TEXT NOT NULL,
+    coefficient INTEGER NOT NULL
+);
