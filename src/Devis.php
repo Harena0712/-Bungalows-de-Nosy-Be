@@ -258,8 +258,16 @@ final class Devis{
 
             $coefficient = self::coefficientSaison($db, $dateNuit);
 
+            // R6 : majoration de 20 % le vendredi et le samedi
+            $jourSemaine = (int) $date->format('N');
+
+            // 5 = vendredi, 6 = samedi
+            $coefficientWeekEnd = in_array($jourSemaine, [5, 6], true)
+                ? 120
+                : 100;
+
             $prixNuit = (int) round(
-                $prixBase * $coefficient / 100,
+                $prixBase * $coefficient * $coefficientWeekEnd / 10000,
                 0,
                 PHP_ROUND_HALF_UP
             );
@@ -268,6 +276,7 @@ final class Devis{
                 'date' => $dateNuit,
                 'prix_base' => $prixBase,
                 'coefficient' => $coefficient,
+                'coefficient_weekend' => $coefficientWeekEnd,
                 'prix' => $prixNuit
             ];
 

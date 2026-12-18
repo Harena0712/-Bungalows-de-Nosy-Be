@@ -83,6 +83,7 @@ $s = $saisie;
           <th>Date</th>
           <th class="n">Prix de base</th>
           <th class="n">Saison</th>
+          <th class="n">Week-end</th>
           <th class="n">Prix de la nuit</th>
         </tr>
       </thead>
@@ -93,6 +94,7 @@ $s = $saisie;
             <td><?= $e($ligne['date']) ?></td>
             <td class="n"><?= $ar($ligne['prix_base']) ?></td>
             <td class="n"><?= $e($ligne['coefficient']) ?> %</td>
+            <td class="n"><?= $e($ligne['coefficient_weekend']) ?> %</td>
             <td class="n"><?= $ar($ligne['prix']) ?></td>
           </tr>
         <?php endforeach; ?>
