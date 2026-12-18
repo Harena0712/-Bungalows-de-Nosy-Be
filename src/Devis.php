@@ -8,7 +8,7 @@ use PDO;
 final class Devis{
 
     //verifier date 
-    private static function validerDates(
+    public static function validerDates(
         string $arrivee,
         string $depart,
         string $jour
@@ -38,7 +38,7 @@ final class Devis{
 
 
     //verifie capacite bungalow
-    private static function validerOccupation(
+    public static function validerOccupation(
         PDO $db,
         int $idBungalow,
         int $adultes,
@@ -72,7 +72,7 @@ final class Devis{
     }
 
     //verifier condition sejour
-    private static function validerSejour(
+    public static function validerSejour(
         string $arrivee,
         string $depart,
         int $adultes
@@ -94,7 +94,7 @@ final class Devis{
 
     //verifier R1, R2 , R4
 
-    private static function calculer(array $saisie, string $jour): array{
+    public static function calculer(array $saisie, string $jour): array{
         $db = Base::ouvrir();
 
         $arrivee = $saisie['arrivee'];
