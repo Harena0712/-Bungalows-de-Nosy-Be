@@ -35,4 +35,39 @@ final class Devis{
         return $erreurs;
 
     }
+
+
+    //verifie capacite bungalow
+    private static function validerOccupation(
+        PDO $db,
+        int $idBungalow,
+        int $adultes,
+        int $enfants
+    ): array {
+        $erreurs = [];
+
+        $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        
+        $requete->execute(['id' => $idBungalow]);
+
+        $bungalow = $requete->fetch();
+
+        if (!$bungalow) {
+            $erreurs[] = "Le bungalow sélectionné n'existe pas.";
+            return $erreurs;
+        }
+
+        if ($adultes < 0 || $enfants < 0) {
+            $erreurs[] = "Le nombre d'adultes et d'enfants ne peut pas être négatif.";
+            return $erreurs;
+        }
+
+        $occupation = $adultes + intdiv($enfants + 1, 2);
+
+        if ($occupation > (int) $bungalow['capacite']) {
+            $erreurs[] = "La capacité maximale du bungalow est dépassée.";
+        }
+
+        return $erreurs;
+    }
 }
