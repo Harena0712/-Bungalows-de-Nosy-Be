@@ -146,4 +146,41 @@ final class Devis{
             'reservable' => false
         ];
     }
+
+    //R5 coefficient saison
+    public static function coefficientSaison(PDO $db, string $date): int
+    {
+        $moisJour = substr($date, 5, 5);
+
+        $requete = $db->prepare("
+            SELECT coefficient
+            FROM saison
+            WHERE
+                (
+                    debut <= fin
+                    AND :date BETWEEN debut AND fin
+                )
+                OR
+                (
+                    debut > fin
+                    AND (:date2 >= debut OR :date3 <= fin)
+                )
+            LIMIT 1
+        ");
+
+        $requete->execute([
+            'date' => $moisJour,
+            'date2' => $moisJour,
+            'date3' => $moisJour
+        ]);
+
+        $coefficient = $requete->fetchColumn();
+
+        if ($coefficient === false) {
+            throw new \RuntimeException("Aucune saison définie pour cette date.");
+        }
+
+        return (int) $coefficient;
+
+    }
 }
