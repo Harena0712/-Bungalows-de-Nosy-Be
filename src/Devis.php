@@ -8,7 +8,7 @@ use PDO;
 final class Devis{
 
     //verifier date 
-    public static function validerDates(
+    private static function validerDates(
         string $arrivee,
         string $depart,
         string $jour
@@ -38,7 +38,7 @@ final class Devis{
 
 
     //verifie capacite bungalow
-    public static function validerOccupation(
+    private static function validerOccupation(
         PDO $db,
         int $idBungalow,
         int $adultes,
@@ -72,7 +72,7 @@ final class Devis{
     }
 
     //verifier condition sejour
-    public static function validerSejour(
+    private static function validerSejour(
         string $arrivee,
         string $depart,
         int $adultes
@@ -93,7 +93,7 @@ final class Devis{
     }
 
     //verifier disponibilite (reservations CONFIRMEE et periodes de fermeture)
-    public static function validerDisponibilite(
+    private static function validerDisponibilite(
         PDO $db,
         int $idBungalow,
         string $arrivee,
@@ -115,6 +115,63 @@ final class Devis{
 
         $erreurs[] = "Nuits indisponibles : "
             . implode(', ', Disponibilite::nuitsBloquees($db, $idBungalow, $arrivee, $depart)) . ".";
+
+        return $erreurs;
+    }
+
+    //R7 verifier durer sejour minimal
+    private static function validerSejourMinimal(
+        PDO $db,
+        string $arrivee,
+        string $depart
+    ): array {
+        $erreurs = [];
+
+        $date = new \DateTimeImmutable($arrivee);
+        $dateDepart = new \DateTimeImmutable($depart);
+
+        $nuits = Dates::ecartJours($arrivee, $depart);
+
+        $periodeNoel = false;
+        $hauteSaison = false;
+
+        // Examiner chaque nuit du séjour
+        while ($date < $dateDepart) {
+
+            $moisJour = $date->format('m-d');
+
+            // Du 24 décembre au 1er janvier inclus
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                $periodeNoel = true;
+            }
+
+            // Vérifier si la nuit est en haute saison
+            $coefficient = self::coefficientSaison(
+                $db,
+                $date->format('Y-m-d')
+            );
+
+            if ($coefficient === 150) {
+                $hauteSaison = true;
+            }
+
+            $date = $date->modify('+1 day');
+
+            
+        }
+
+        // Déterminer la durée minimale
+        if ($periodeNoel) {
+            $minimum = 5;
+        } elseif ($hauteSaison) {
+            $minimum = 3;
+        } else {
+            $minimum = 1;
+        }
+
+        if ($nuits < $minimum) {
+            $erreurs[] = "La durée minimale pour cette période est de $minimum nuits.";
+        }
 
         return $erreurs;
     }
@@ -157,6 +214,11 @@ final class Devis{
                 (int) $saisie['id_bungalow'],
                 $arrivee,
                 $depart
+            ),
+            self::validerSejourMinimal(
+                $db,
+                $arrivee,
+                $depart
             )
         );
 
@@ -169,14 +231,126 @@ final class Devis{
             ];
         }
 
+        //calcul tarif selon saison
+        $tarifs = self::calculerPrixNuits(
+            $db,
+            (int) $saisie['id_bungalow'],
+            $arrivee,
+            $depart
+        );
+
+
         return [
             'erreurs' => [],
             'lignes' => [
                 ['Durée du séjour', Dates::ecartJours($arrivee, $depart) . ' nuits'],
-                ['Statut', 'Demande acceptable']
+                ['Total hébergement', number_format($tarifs['total'], 0, ',', ' ') . ' Ar']
             ],
-            'detail' => [],
+            'detail' => $tarifs['lignes'],
             'reservable' => false
         ];
     }
+
+    //R5 coefficient saison
+    private static function coefficientSaison(PDO $db, string $date): int
+    {
+        $moisJour = substr($date, 5, 5);
+
+        $requete = $db->prepare("
+            SELECT coefficient
+            FROM saison
+            WHERE
+                (
+                    debut <= fin
+                    AND :date BETWEEN debut AND fin
+                )
+                OR
+                (
+                    debut > fin
+                    AND (:date2 >= debut OR :date3 <= fin)
+                )
+            LIMIT 1
+        ");
+
+        $requete->execute([
+            'date' => $moisJour,
+            'date2' => $moisJour,
+            'date3' => $moisJour
+        ]);
+
+        $coefficient = $requete->fetchColumn();
+
+        if ($coefficient === false) {
+            throw new \RuntimeException("Aucune saison définie pour cette date.");
+        }
+
+        return (int) $coefficient;
+
+    }
+
+
+   //calcul prix chaque nuit
+    private static function calculerPrixNuits(
+        PDO $db,
+        int $idBungalow,
+        string $arrivee,
+        string $depart
+    ): array {
+        $requete = $db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
+
+        $requete->execute(['id' => $idBungalow]);
+
+        $prixBase = $requete->fetchColumn();
+
+        if ($prixBase === false) {
+            throw new \RuntimeException("Bungalow introuvable.");
+        }
+
+        $prixBase = (int) $prixBase;
+
+        $lignes = [];
+        $total = 0;
+
+        $date = new \DateTimeImmutable($arrivee);
+        $dateDepart = new \DateTimeImmutable($depart);
+
+
+        while ($date < $dateDepart) {
+            $dateNuit = $date->format('Y-m-d');
+
+            $coefficient = self::coefficientSaison($db, $dateNuit);
+
+            // R6 : majoration de 20 % le vendredi et le samedi
+            $jourSemaine = (int) $date->format('N');
+
+            // 5 = vendredi, 6 = samedi
+            $coefficientWeekEnd = in_array($jourSemaine, [5, 6], true)
+                ? 120
+                : 100;
+
+            $prixNuit = (int) round(
+                $prixBase * $coefficient * $coefficientWeekEnd / 10000,
+                0,
+                PHP_ROUND_HALF_UP
+            );
+
+            $lignes[] = [
+                'date' => $dateNuit,
+                'prix_base' => $prixBase,
+                'coefficient' => $coefficient,
+                'coefficient_weekend' => $coefficientWeekEnd,
+                'prix' => $prixNuit
+            ];
+
+            $total += $prixNuit;
+
+            $date = $date->modify('+1 day');
+        }
+
+        return [
+            'lignes' => $lignes,
+            'total' => $total
+        ];
+    }
+
 }
