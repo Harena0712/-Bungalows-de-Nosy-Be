@@ -20,6 +20,7 @@ final class Base
             $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
             $db->exec(file_get_contents(self::RACINE . '/seed.sql'));
         }
+        self::assurerReglesRemise($db);
         return $db;
     }
 
@@ -28,6 +29,7 @@ final class Base
     {
         $db = self::connexion('sqlite::memory:');
         $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
+        self::assurerReglesRemise($db);
         return $db;
     }
 
@@ -38,5 +40,34 @@ final class Base
         $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $db->exec('PRAGMA foreign_keys = ON');
         return $db;
+    }
+
+    private static function assurerReglesRemise(PDO $db): void
+    {
+        $db->exec(
+            "CREATE TABLE IF NOT EXISTS regle_remise (
+                categorie TEXT NOT NULL CHECK (categorie IN ('LONGUE_DUREE', 'FIDELITE')),
+                seuil INTEGER NOT NULL CHECK (seuil > 0),
+                pourcentage INTEGER NOT NULL CHECK (pourcentage BETWEEN 0 AND 100),
+                PRIMARY KEY (categorie, seuil)
+            )"
+        );
+
+        $requete = $db->prepare(
+            'INSERT OR IGNORE INTO regle_remise (categorie, seuil, pourcentage)
+             VALUES (:categorie, :seuil, :pourcentage)'
+        );
+        foreach ([
+            ['LONGUE_DUREE', 7, 10],
+            ['LONGUE_DUREE', 14, 15],
+            ['FIDELITE', 2, 5],
+            ['FIDELITE', 5, 8],
+        ] as [$categorie, $seuil, $pourcentage]) {
+            $requete->execute([
+                'categorie' => $categorie,
+                'seuil' => $seuil,
+                'pourcentage' => $pourcentage,
+            ]);
+        }
     }
 }

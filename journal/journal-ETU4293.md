@@ -11,7 +11,7 @@
 | 1 | 18/12 13h40 | 1 | Fonctions de disponibilité (R2) | `bdc6998` | Cheuvauchement : erreur 500 | Erreur 500 sur /devis : Disponibilite.php utilisait la colonne bungalow_id au lieu de id_bungalow (PDOException)|
 | 2 | 18/12 14h00 | 1 | Correction de fonctions de disponibilité (R2) | `7be4770` | Cheuvauchement : refus | Colonne bungalow_id corrigée en id_bungalow dans Disponibilite.php : l'erreur 500 sur /devis venait de là|
 | 3 | 18/12 14h40 | 2 | Fonction remise de longue durée (R8) | `debdb4e` | 6 nuits : 0 % ; 7 nuits : 10 % ; 14 nuits : 15 % | pourcentageLongueDuree ajoutée dans Remises.php, nombre de nuits calculé avec Dates::ecartJours |
-
+| 4 | 18/12 | 2 | Fonction remise de fidélité (R9) | `358a379` | 1 séjour terminé : 0 % ; 2 : 5 % ; 5 : 8 % ; une nuit de haute saison : 0 % | sejoursTermines et pourcentageFidelite ajoutées dans Remises.php |
 
 ## Relectures croisées
 
