@@ -42,6 +42,8 @@ function demande(): array
         'depart' => (string) $d->depart,
         'adultes' => (int) $d->adultes,
         'enfants' => (int) $d->enfants,
+        'sous_total' => (int) $d->sous_total,
+        'haute_saison' => (int) $d->haute_saison === 1,
     ];
 }
 
