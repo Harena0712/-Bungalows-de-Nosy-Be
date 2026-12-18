@@ -70,4 +70,25 @@ final class Devis{
 
         return $erreurs;
     }
+
+    //verifier condition sejour
+    private static function validerSejour(
+        string $arrivee,
+        string $depart,
+        int $adultes
+    ): array {
+        $erreurs = [];
+
+        if ($adultes < 1) {
+            $erreurs[] = "Le séjour doit comporter au moins un adulte.";
+        }
+
+        $nuits = Dates::ecartJours($arrivee, $depart);
+
+        if ($nuits > 30) {
+            $erreurs[] = "La durée maximale du séjour est de 30 nuits.";
+        }
+
+        return $erreurs;
+    }
 }
