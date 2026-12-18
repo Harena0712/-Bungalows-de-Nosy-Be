@@ -19,8 +19,8 @@
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 |  |  |  |
-| 2 |  |  |  |
+| 1 | `bdc6998` | La requête compte deux fois les fermetures qui touchent une réservation |  |
+| 2 | `358a379` | Le pourcentage de fidélité est écrit en dur à deux endroits | `1c45d53` |
 
 ## Étiquettes de fin de niveau posées par moi
 
