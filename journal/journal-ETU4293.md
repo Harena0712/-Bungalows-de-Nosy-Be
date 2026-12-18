@@ -8,7 +8,8 @@
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | 18/12 13h40 | 1 | Fonctions de disponibilité (R2) | `bdc6998` | Départ = arrivée : refus | 2027-2-5 et 2027-02-30 refusées par Dates::lire (InvalidArgumentException) |
+| 1 | 18/12 13h40 | 1 | Fonctions de disponibilité (R2) | `bdc6998` | Cheuvauchement : erreur 500 | Erreur 500 sur /devis : Disponibilite.php utilisait la colonne bungalow_id au lieu de id_bungalow (PDOException)|
+| 2 | 18/12 14h00 | 1 | Correction de fonctions de disponibilité (R2) | `7be4770` | Cheuvauchement : refus | Colonne bungalow_id corrigée en id_bungalow dans Disponibilite.php : l'erreur 500 sur /devis venait de là|
 
 ## Relectures croisées
 
