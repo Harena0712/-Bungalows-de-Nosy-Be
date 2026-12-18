@@ -58,4 +58,21 @@ final class Remises
 
         return $pourcentage === false ? 0 : (int) $pourcentage;
     }
+
+    public static function choisir(int $longueDuree, int $fidelite): array
+    {
+        if ($longueDuree === 0 && $fidelite === 0) {
+            return ['type' => null, 'pourcentage' => 0];
+        }
+        if ($longueDuree >= $fidelite) {
+            return ['type' => self::LONGUE_DUREE, 'pourcentage' => $longueDuree];
+        }
+        return ['type' => self::FIDELITE, 'pourcentage' => $fidelite];
+    }
+
+    public static function montant(int $sousTotal, int $pourcentage): int
+    {
+        return intdiv($sousTotal * $pourcentage + 50, 100);
+    }
+
 }

@@ -11,7 +11,8 @@
 | 0 | 13h40 | Assistant Claude, Sonnet 5.5 | Fonctions de disponibilité : chevauchement de séjours, réservations `CONFIRMEE` seulement, fermetures avec les mêmes bornes | Gardée | Aucune | Test sur `/devis` : erreur 500 | `bdc6998` |
 | 1 | 13h50 | Assistant Claude, Sonnet 5.5 | Appeler ces fonctions dans `Devis.php` pour vérifier la disponibilité | Gardée | Méthodes de `Devis` passées en `public` | *(à compléter)* | *(à compléter)* |
 | 2 | 14h00 | Assistant Claude, Sonnet 5.5 | Trouver la cause de l'erreur 500 sur `/devis` | Modifiée | `bungalow_id` remplacé par `id_bungalow` dans `Disponibilite.php` | Erreur 500 corrigée : *(à confirmer après relance)* | `7be4770` |
-| 3 | | | | | | | |
+| 3 | 15h00 | Assistant Copilot SDK | Stocker en base les seuils et pourcentages des remises | Gardée | Table `regle_remise` ajoutée au schéma et règles par défaut ajoutées aux données de démonstration ; migration des bases existantes dans `Base.php` | Vérification : 4 règles présentes dans la base existante et 10 réservations conservées | `37ab9ee` |
+
 
 
 
