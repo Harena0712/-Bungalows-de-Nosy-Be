@@ -21,6 +21,7 @@ final class Base
             $db->exec(file_get_contents(self::RACINE . '/seed.sql'));
         }
         self::assurerReglesRemise($db);
+        self::assurerSaisons($db);
         return $db;
     }
 
@@ -30,6 +31,7 @@ final class Base
         $db = self::connexion('sqlite::memory:');
         $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
         self::assurerReglesRemise($db);
+        self::assurerSaisons($db);
         return $db;
     }
 
@@ -67,6 +69,42 @@ final class Base
                 'categorie' => $categorie,
                 'seuil' => $seuil,
                 'pourcentage' => $pourcentage,
+            ]);
+        }
+    }
+
+    private static function assurerSaisons(PDO $db): void
+    {
+        $db->exec(
+            'CREATE TABLE IF NOT EXISTS saison (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nom TEXT NOT NULL,
+                debut TEXT NOT NULL,
+                fin TEXT NOT NULL,
+                coefficient INTEGER NOT NULL
+            )'
+        );
+
+        $requete = $db->prepare(
+            'INSERT INTO saison (nom, debut, fin, coefficient)
+             SELECT :nom, :debut, :fin, :coefficient
+             WHERE NOT EXISTS (
+                 SELECT 1 FROM saison WHERE nom = :nom AND debut = :debut AND fin = :fin
+             )'
+        );
+        foreach ([
+            ['Haute', '07-15', '09-15', 150],
+            ['Haute', '12-15', '01-05', 150],
+            ['Moyenne', '05-01', '07-14', 120],
+            ['Moyenne', '09-16', '11-30', 120],
+            ['Basse', '01-06', '04-30', 100],
+            ['Basse', '12-01', '12-14', 100],
+        ] as [$nom, $debut, $fin, $coefficient]) {
+            $requete->execute([
+                'nom' => $nom,
+                'debut' => $debut,
+                'fin' => $fin,
+                'coefficient' => $coefficient,
             ]);
         }
     }
