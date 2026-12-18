@@ -12,8 +12,7 @@
 | 1 | 13h50 | Assistant Claude, Sonnet 5.5 | Appeler ces fonctions dans `Devis.php` pour vérifier la disponibilité | Gardée | Méthodes de `Devis` passées en `public` | *(à compléter)* | *(à compléter)* |
 | 2 | 14h00 | Assistant Claude, Sonnet 5.5 | Trouver la cause de l'erreur 500 sur `/devis` | Modifiée | `bungalow_id` remplacé par `id_bungalow` dans `Disponibilite.php` | Erreur 500 corrigée : *(à confirmer après relance)* | `7be4770` |
 | 3 | 15h00 | Assistant Copilot SDK | Stocker en base les seuils et pourcentages des remises | Gardée | Table `regle_remise` ajoutée au schéma et règles par défaut ajoutées aux données de démonstration ; migration des bases existantes dans `Base.php` | Vérification : 4 règles présentes dans la base existante et 10 réservations conservées | `37ab9ee` |
-
-
+| 4 | 15h10 | Assistant Claude, Sonnet 5.5 | Non-cumul des remises et montant en ariary (R10) | Gardée | choisir et montant ajoutées dans Remises.php, calcul en entiers (+ 50 avant intdiv) pour arrondir 0,5 vers le haut | 10 % contre 5 % : 10 % ; 10 % contre 10 % : longue durée ; 0 % contre 0 % : aucune remise ; montant(1005, 10) : 101 | `08a1702` |
 
 
 ## Bilan personnel (trois à cinq lignes)
