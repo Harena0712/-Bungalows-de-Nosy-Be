@@ -126,4 +126,46 @@ final class Annulation{
                 . " | Reste dû : " . self::ar($resteDu)
         ];
     }
+
+    //determiner pourcentage penalite
+    private static function pourcentagePenalite(
+        int $joursAvant,
+        bool $hauteSaison
+    ): int {
+
+        if ($hauteSaison) {
+            if ($joursAvant >= 28) {
+                return 0;
+            }
+
+            if ($joursAvant >= 14) {
+                return 30;
+            }
+
+            if ($joursAvant >= 4) {
+                return 70;
+            }
+
+            return 100;
+        }
+
+        if ($joursAvant >= 14) {
+            return 0;
+        }
+
+        if ($joursAvant >= 7) {
+            return 30;
+        }
+
+        if ($joursAvant >= 2) {
+            return 70;
+        }
+
+        return 100;
+    }
+
+    private static function ar(int $montant): string
+    {
+        return number_format($montant, 0, ',', ' ') . ' Ar';
+    }
 }
