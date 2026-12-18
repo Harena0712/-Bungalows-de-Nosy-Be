@@ -178,8 +178,8 @@ final class Devis{
 
     //verifier R1, R2 , R4 puis calculer R5 a R12
 
-    public static function calculer(array $saisie, string $jour): array{
-        $db = Base::ouvrir();
+    public static function calculer(array $saisie, string $jour, ?PDO $connexion = null): array{
+        $db = $connexion ?? Base::ouvrir();
 
         $arrivee = $saisie['arrivee'];
         $depart = $saisie['depart'];
@@ -276,13 +276,18 @@ final class Devis{
                 ['Total', self::ar($net + $taxe)],
                 ['Acompte à payer en ligne', self::ar($acompte)]
             ],
+            'montants' => [
+                'net' => $net,
+                'taxe' => $taxe,
+                'acompte' => $acompte,
+            ],
             'detail' => $tarifs['lignes'],
             'reservable' => true
         ];
     }
 
     //R5 coefficient saison
-    private static function coefficientSaison(PDO $db, string $date): int
+    public static function coefficientSaison(PDO $db, string $date): int
     {
         $moisJour = substr($date, 5, 5);
 
