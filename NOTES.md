@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
-| 2 | | |
+| 2 | Tarification saisonnière (R5), majoration week-end (R6), séjour minimal (R7) | Remises longue durée et fidélité (R8, R9), choix de la remise (R10), taxe de séjour (R11), acompte (R12) |
 | 3 | | |
 
 ## Architecture choisie
@@ -17,6 +17,12 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 - `Devis` : valider la demande (R1, R2, R3)
 - `Disponibilite` : verification de disponibilité d'une reservation (R2)
+
+
+| Classe | Rôle |
+|-------|-------|
+| Disponibilite | Vérifie les réservations confirmées et les périodes de fermeture (R2). | 
+| Devis | Regroupe les validations de la demande (R1, R3, R4), la vérification du séjour minimal (R7) et les calculs de tarification saisonnière et de week-end (R5, R6). | 
 
 ## Cas limites repérés (au moins 5)
 
@@ -32,12 +38,36 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 8	| R4 | Séjour de 31 nuits | Refuser la demande | Test du 01/01 au 01/02 |
 | 9	| R1, R3, R4 | Dates invalides et capacité dépassée simultanément | Afficher uniquement les erreurs de dates | Test avec dates invalides et occupation excessive |
 | 10 | R3, R4 | Capacité dépassée et séjour supérieur à 30 nuits | Afficher les deux refus ensemble | Test avec Ylang, 3 adultes et séjour de 36 nuits |
+| 11 | R5 | Nuit en saison moyenne | Appliquer le coefficient de 120 % | Tester une nuit du 14 juillet. | 
+| 12 | R5 | Nuit en saison haute | Appliquer le coefficient de 150 % | Tester une nuit du 15 juillet. |
+| 13 | R5 | Nuit en saison basse | Appliquer le coefficient de 100 % | Tester une nuit du 10 février. |
+| 14 | R5 | Séjour traversant deux saisons différentes | Appliquer le coefficient correspondant à chaque nuit | Tester du 14 au 17 juillet.
+| 15 | R5 | Période haute saison traversant deux années | Appliquer le coefficient de 150 % du 15 décembre au 5 janvier inclus | Tester des nuits autour du Nouvel An. |
+| 16 | R6 | Nuit du vendredi | Ajouter une majoration de 20 % | Tester une nuit du vendredi. |
+| 17 | R6 | Nuit du samedi | Ajouter une majoration de 20 % | Tester une nuit du samedi. |
+| 18 | R6 | Nuit en saison haute et pendant le week-end | Multiplier les deux coefficients | Tester une nuit de vendredi en haute saison. |
+| 19 | R6 | Nuit en semaine | Ne pas appliquer la majoration du week-end | Tester une nuit du mercredi. |
+| 20 | R7 | Séjour d'une nuit en basse saison | Accepter le séjour | Tester une nuit en février. |
+| 21 | R7 | Séjour de 2 nuits en haute saison | Refuser le séjour | Tester du 15 au 17 juillet. |
+| 22 | R7 | Séjour de 3 nuits en haute saison | Accepter le séjour | Tester un séjour de 3 nuits en juillet. |
+| 23 | R7 | Séjour de 4 nuits pendant la période de Noël | Refuser le séjour | Tester du 24 au 28 décembre. | 
+| 24 | R7 | Séjour de 5 nuits pendant la période de Noël | Accepter le séjour | Tester du 24 au 29 décembre. |
+| 25 | R7 | Séjour touchant la période de Noël et la haute saison | Appliquer le minimum le plus élevé, soit 5 nuit | Tester un séjour traversant le 24 décembre. | 
 
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| | | |
+
+
+| 28 jours ou plus | 0 % | 0 % | 
+| 14 à 27 jours | 0 % | 30 % |
+| 7 à 13 jours | 30 % | 30 % | 
+| 4 à 6 jours | 70 % | 70 % |
+| 2 à 3 jours | 70 % | 100 % |
+| 0 à 1 jour | 100 % | 100 % |
+
+| Arrivée déjà passée | 100 % | 100 % |
 
 ## Réponses aux questions
 

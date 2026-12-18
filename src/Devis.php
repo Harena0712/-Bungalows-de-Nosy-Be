@@ -287,7 +287,7 @@ final class Devis{
     }
 
     //R5 coefficient saison
-    private static function coefficientSaison(PDO $db, string $date): int
+    public static function coefficientSaison(PDO $db, string $date): int
     {
         $moisJour = substr($date, 5, 5);
 
