@@ -8,7 +8,7 @@ use PDO;
 final class Devis{
 
     //verifier date 
-    public static function validerDates(
+    private static function validerDates(
         string $arrivee,
         string $depart,
         string $jour
@@ -38,7 +38,7 @@ final class Devis{
 
 
     //verifie capacite bungalow
-    public static function validerOccupation(
+    private static function validerOccupation(
         PDO $db,
         int $idBungalow,
         int $adultes,
@@ -72,7 +72,7 @@ final class Devis{
     }
 
     //verifier condition sejour
-    public static function validerSejour(
+    private static function validerSejour(
         string $arrivee,
         string $depart,
         int $adultes
@@ -93,7 +93,7 @@ final class Devis{
     }
 
     //verifier disponibilite (reservations CONFIRMEE et periodes de fermeture)
-    public static function validerDisponibilite(
+    private static function validerDisponibilite(
         PDO $db,
         int $idBungalow,
         string $arrivee,
@@ -169,19 +169,28 @@ final class Devis{
             ];
         }
 
+        //calcul tarif selon saison
+        $tarifs = self::calculerPrixNuits(
+            $db,
+            (int) $saisie['id_bungalow'],
+            $arrivee,
+            $depart
+        );
+
+
         return [
             'erreurs' => [],
             'lignes' => [
                 ['Durée du séjour', Dates::ecartJours($arrivee, $depart) . ' nuits'],
-                ['Statut', 'Demande acceptable']
+                ['Total hébergement', number_format($tarifs['total'], 0, ',', ' ') . ' Ar']
             ],
-            'detail' => [],
+            'detail' => $tarifs['lignes'],
             'reservable' => false
         ];
     }
 
     //R5 coefficient saison
-    public static function coefficientSaison(PDO $db, string $date): int
+    private static function coefficientSaison(PDO $db, string $date): int
     {
         $moisJour = substr($date, 5, 5);
 
@@ -216,4 +225,61 @@ final class Devis{
         return (int) $coefficient;
 
     }
+
+
+   //calcul prix chaque nuit
+    private static function calculerPrixNuits(
+        PDO $db,
+        int $idBungalow,
+        string $arrivee,
+        string $depart
+    ): array {
+        $requete = $db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
+
+        $requete->execute(['id' => $idBungalow]);
+
+        $prixBase = $requete->fetchColumn();
+
+        if ($prixBase === false) {
+            throw new \RuntimeException("Bungalow introuvable.");
+        }
+
+        $prixBase = (int) $prixBase;
+
+        $lignes = [];
+        $total = 0;
+
+        $date = new \DateTimeImmutable($arrivee);
+        $dateDepart = new \DateTimeImmutable($depart);
+
+
+        while ($date < $dateDepart) {
+            $dateNuit = $date->format('Y-m-d');
+
+            $coefficient = self::coefficientSaison($db, $dateNuit);
+
+            $prixNuit = (int) round(
+                $prixBase * $coefficient / 100,
+                0,
+                PHP_ROUND_HALF_UP
+            );
+
+            $lignes[] = [
+                'date' => $dateNuit,
+                'prix_base' => $prixBase,
+                'coefficient' => $coefficient,
+                'prix' => $prixNuit
+            ];
+
+            $total += $prixNuit;
+
+            $date = $date->modify('+1 day');
+        }
+
+        return [
+            'lignes' => $lignes,
+            'total' => $total
+        ];
+    }
+
 }
