@@ -21,9 +21,9 @@
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. Au début, l'IA n'a pas repéré que ma base SQLite existante n'avait pas la table `saison`. L'erreur 500 sur `/devis` et la vérification des tables m'ont permis de trouver le problème.
+2. J'ai compris qu'une réservation doit recalculer le devis et revérifier la disponibilité avec la même connexion, dans une transaction.
+3. R15 : `BEGIN IMMEDIATE` verrouille l'écriture avant la vérification; après l'insertion on valide avec `COMMIT`, et en cas d'erreur on annule avec `ROLLBACK`.
 
 ## Déclaration
 
