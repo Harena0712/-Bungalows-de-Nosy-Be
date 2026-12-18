@@ -73,6 +73,11 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 1. `arrivee1 < depart2 ET arrivee2 < depart1`, avec des comparaisons strictes
 2. Le départ libère le bungalow le matin et l'arrivée l'occupe le soir : aucune nuit n'est partagée. Exemple : une chambre d'hôtel libérée à 11 h et reprise à 15 h le même jour
+3. En C, la remise de fidélité est applicable mais écartée car elle ne se cumule pas avec la remise longue durée plus élevée ; en E, elle est inapplicable car le séjour comprend une nuit de haute saison.
+4. La taxe est plafonnée aux sept premières nuits : 2 adultes × 7 nuits × 2 000 Ar = 28 000 Ar.
+5. Le 14 juillet, 13 jours avant l'arrivée correspond au palier de 30 % ; le 15 juillet est en haute saison, où les seuils doublés font passer ces 13 jours au palier de 70 %.
+6. Supprimer la réservation ferait perdre l'historique du séjour et les données financières, notamment le versement et les montants de pénalité ou de remboursement.
+7. Sans verrou : A vérifie libre → B vérifie libre → A insère → B insère ; `BEGIN IMMEDIATE` verrouille avant la vérification, donc B ne peut pas valider une disponibilité déjà prise.
 
 ## Bogue le plus instructif
 
