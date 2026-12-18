@@ -92,6 +92,33 @@ final class Devis{
         return $erreurs;
     }
 
+    //verifier disponibilite (reservations CONFIRMEE et periodes de fermeture)
+    public static function validerDisponibilite(
+        PDO $db,
+        int $idBungalow,
+        string $arrivee,
+        string $depart
+    ): array {
+        $erreurs = [];
+
+        if (Disponibilite::estLibre($db, $idBungalow, $arrivee, $depart)) {
+            return $erreurs;
+        }
+
+        if (Disponibilite::reservationsEnConflit($db, $idBungalow, $arrivee, $depart) !== []) {
+            $erreurs[] = "Le bungalow est déjà réservé sur au moins une nuit du séjour.";
+        }
+
+        if (Disponibilite::fermeturesEnConflit($db, $idBungalow, $arrivee, $depart) !== []) {
+            $erreurs[] = "Le bungalow est fermé sur au moins une nuit du séjour.";
+        }
+
+        $erreurs[] = "Nuits indisponibles : "
+            . implode(', ', Disponibilite::nuitsBloquees($db, $idBungalow, $arrivee, $depart)) . ".";
+
+        return $erreurs;
+    }
+
     //verifier R1, R2 , R4
 
     public static function calculer(array $saisie, string $jour): array{
@@ -124,6 +151,12 @@ final class Devis{
                 $arrivee,
                 $depart,
                 (int) $saisie['adultes']
+            ),
+            self::validerDisponibilite(
+                $db,
+                (int) $saisie['id_bungalow'],
+                $arrivee,
+                $depart
             )
         );
 
