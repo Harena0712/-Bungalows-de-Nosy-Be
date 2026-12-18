@@ -119,6 +119,63 @@ final class Devis{
         return $erreurs;
     }
 
+    //R7 verifier durer sejour minimal
+    private static function validerSejourMinimal(
+        PDO $db,
+        string $arrivee,
+        string $depart
+    ): array {
+        $erreurs = [];
+
+        $date = new \DateTimeImmutable($arrivee);
+        $dateDepart = new \DateTimeImmutable($depart);
+
+        $nuits = Dates::ecartJours($arrivee, $depart);
+
+        $periodeNoel = false;
+        $hauteSaison = false;
+
+        // Examiner chaque nuit du séjour
+        while ($date < $dateDepart) {
+
+            $moisJour = $date->format('m-d');
+
+            // Du 24 décembre au 1er janvier inclus
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                $periodeNoel = true;
+            }
+
+            // Vérifier si la nuit est en haute saison
+            $coefficient = self::coefficientSaison(
+                $db,
+                $date->format('Y-m-d')
+            );
+
+            if ($coefficient === 150) {
+                $hauteSaison = true;
+            }
+
+            $date = $date->modify('+1 day');
+
+            
+        }
+
+        // Déterminer la durée minimale
+        if ($periodeNoel) {
+            $minimum = 5;
+        } elseif ($hauteSaison) {
+            $minimum = 3;
+        } else {
+            $minimum = 1;
+        }
+
+        if ($nuits < $minimum) {
+            $erreurs[] = "La durée minimale pour cette période est de $minimum nuits.";
+        }
+
+        return $erreurs;
+    }
+
     //verifier R1, R2 , R4
 
     public static function calculer(array $saisie, string $jour): array{
@@ -155,6 +212,11 @@ final class Devis{
             self::validerDisponibilite(
                 $db,
                 (int) $saisie['id_bungalow'],
+                $arrivee,
+                $depart
+            ),
+            self::validerSejourMinimal(
+                $db,
                 $arrivee,
                 $depart
             )
