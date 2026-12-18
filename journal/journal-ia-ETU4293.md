@@ -1,0 +1,27 @@
+# Journal d'usage de l'IA individuel
+
+**Nom et prénom :** RAMANANDRAIBE Harena Sarobidy
+**Numéro étudiant :** ETU004293
+**Binôme avec :** ANDRIANAVALONA Tiananiaina Anjarasoa Brandon (ETU004255)
+
+## Journal
+
+| N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
+|---|---|---|---|---|---|---|---|
+| 0 | 13h40 | Assistant Claude, Sonnet 5.5 | Fonctions de disponibilité : chevauchement de séjours, réservations `CONFIRMEE` seulement, fermetures avec les mêmes bornes | Gardée | Aucune | Test sur `/devis` : erreur 500 | `bdc6998` |
+| 1 | 13h50 | Assistant Claude, Sonnet 5.5 | Appeler ces fonctions dans `Devis.php` pour vérifier la disponibilité | Gardée | Méthodes de `Devis` passées en `public` | *(à compléter)* | *(à compléter)* |
+| 2 | 14h00 | Assistant Claude, Sonnet 5.5 | Trouver la cause de l'erreur 500 sur `/devis` | Modifiée | `bungalow_id` remplacé par `id_bungalow` dans `Disponibilite.php` | Erreur 500 corrigée : *(à confirmer après relance)* | `7be4770` |
+| 3 | | | | | | | |
+
+
+
+## Bilan personnel (trois à cinq lignes)
+
+1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
+2. Une chose comprise grâce à elle :
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+
+## Déclaration
+
+- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [ ] Je peux expliquer l'ensemble du code livré.
