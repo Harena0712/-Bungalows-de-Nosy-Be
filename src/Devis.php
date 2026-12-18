@@ -91,4 +91,59 @@ final class Devis{
 
         return $erreurs;
     }
+
+    //verifier R1, R2 , R4
+
+    private static function calculer(array $saisie, string $jour): array{
+        $db = Base::ouvrir();
+
+        $arrivee = $saisie['arrivee'];
+        $depart = $saisie['depart'];
+
+        //verifier date d'abord
+        $erreurs = self::validerDates($arrivee, $depart, $jour);
+
+        if (!empty($erreurs)) {
+            return [
+                'erreurs' => $erreurs,
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false
+            ];
+        }
+
+        //verifier les conditions
+        $erreurs = array_merge(
+            self::validerOccupation(
+                $db,
+                (int) $saisie['id_bungalow'],
+                (int) $saisie['adultes'],
+                (int) $saisie['enfants']
+            ),
+            self::validerSejour(
+                $arrivee,
+                $depart,
+                (int) $saisie['adultes']
+            )
+        );
+
+        if (!empty($erreurs)) {
+            return [
+                'erreurs' => $erreurs,
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false
+            ];
+        }
+
+        return [
+            'erreurs' => [],
+            'lignes' => [
+                ['Durée du séjour', Dates::ecartJours($arrivee, $depart) . ' nuits'],
+                ['Statut', 'Demande acceptable']
+            ],
+            'detail' => [],
+            'reservable' => false
+        ];
+    }
 }
