@@ -176,7 +176,7 @@ final class Devis{
         return $erreurs;
     }
 
-    //verifier R1, R2 , R4
+    //verifier R1, R2 , R4 puis calculer R5 a R12
 
     public static function calculer(array $saisie, string $jour): array{
         $db = Base::ouvrir();
@@ -231,7 +231,7 @@ final class Devis{
             ];
         }
 
-        //calcul tarif selon saison
+        //calcul tarif selon saison (R5, R6)
         $tarifs = self::calculerPrixNuits(
             $db,
             (int) $saisie['id_bungalow'],
@@ -239,15 +239,45 @@ final class Devis{
             $depart
         );
 
+        $nuits = Dates::ecartJours($arrivee, $depart);
+        $sousTotal = $tarifs['total'];
+
+        // une nuit de haute saison (coefficient 150) interdit la remise de fidelite
+        $hauteSaison = false;
+        foreach ($tarifs['lignes'] as $ligne) {
+            if ($ligne['coefficient'] === 150) {
+                $hauteSaison = true;
+                break;
+            }
+        }
+
+        $longueDuree = Remises::pourcentageLongueDuree($db, $nuits);                  // R8
+        $termines = Remises::sejoursTermines($db, (string) $saisie['email'], $jour);  // R9
+        $fidelite = Remises::pourcentageFidelite($db, $termines, $hauteSaison);       // R9
+        $remise = Remises::choisir($longueDuree, $fidelite);                          // R10
+        $montantRemise = Remises::montant($sousTotal, $remise['pourcentage']);        // R10
+        $net = $sousTotal - $montantRemise;
+        $taxe = Taxe::montant((int) $saisie['adultes'], $nuits);                      // R11
+        $acompte = Acompte::montant($net, $arrivee, $jour);                           // R12
+
+        $libelles = ['LONGUE_DUREE' => 'longue durée', 'FIDELITE' => 'fidélité'];
+        $libelleRemise = $remise['type'] === null
+            ? 'Remise'
+            : 'Remise de ' . $libelles[$remise['type']] . ' (' . $remise['pourcentage'] . ' %)';
 
         return [
             'erreurs' => [],
             'lignes' => [
-                ['Durée du séjour', Dates::ecartJours($arrivee, $depart) . ' nuits'],
-                ['Total hébergement', number_format($tarifs['total'], 0, ',', ' ') . ' Ar']
+                ['Durée du séjour', $nuits . ' nuits'],
+                ['Sous-total', self::ar($sousTotal)],
+                [$libelleRemise, '- ' . self::ar($montantRemise)],
+                ['Net', self::ar($net)],
+                ['Taxe de séjour (à payer sur place)', self::ar($taxe)],
+                ['Total', self::ar($net + $taxe)],
+                ['Acompte à payer en ligne', self::ar($acompte)]
             ],
             'detail' => $tarifs['lignes'],
-            'reservable' => false
+            'reservable' => true
         ];
     }
 
@@ -351,6 +381,12 @@ final class Devis{
             'lignes' => $lignes,
             'total' => $total
         ];
+    }
+
+    //affichage d'un montant en ariary
+    private static function ar(int $montant): string
+    {
+        return number_format($montant, 0, ',', ' ') . ' Ar';
     }
 
 }

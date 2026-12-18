@@ -3,6 +3,12 @@ INSERT INTO bungalow (id, nom, capacite, prix_base) VALUES
  (2, 'Vanille', 4, 180000),
  (3, 'Baobab',  6, 250000);
 
+INSERT INTO regle_remise (categorie, seuil, pourcentage) VALUES
+ ('LONGUE_DUREE', 7, 10),
+ ('LONGUE_DUREE', 14, 15),
+ ('FIDELITE', 2, 5),
+ ('FIDELITE', 5, 8);
+
 INSERT INTO fermeture (id_bungalow, debut, fin, motif) VALUES
  (2, '2027-03-01', '2027-03-08', 'Réfection de la toiture');
 
