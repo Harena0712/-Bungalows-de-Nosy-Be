@@ -73,15 +73,35 @@ $s = $saisie;
       <?php endforeach; ?>
     </table>
   <?php endif; ?>
-  <?php if (!empty($resultat['detail'])): ?>
-    <details><summary>Détail nuit par nuit</summary>
-      <table>
-        <?php foreach ($resultat['detail'] as [$nuit, $prix]): ?>
-          <tr><td><?= $e($nuit) ?></td><td class="n"><?= $ar($prix) ?></td></tr>
+ <?php if (!empty($resultat['detail'])): ?>
+  <details open>
+    <summary>Détail nuit par nuit</summary>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th class="n">Prix de base</th>
+          <th class="n">Saison</th>
+          <th class="n">Week-end</th>
+          <th class="n">Prix de la nuit</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <?php foreach ($resultat['detail'] as $ligne): ?>
+          <tr>
+            <td><?= $e($ligne['date']) ?></td>
+            <td class="n"><?= $ar($ligne['prix_base']) ?></td>
+            <td class="n"><?= $e($ligne['coefficient']) ?> %</td>
+            <td class="n"><?= $e($ligne['coefficient_weekend']) ?> %</td>
+            <td class="n"><?= $ar($ligne['prix']) ?></td>
+          </tr>
         <?php endforeach; ?>
-      </table>
-    </details>
-  <?php endif; ?>
+      </tbody>
+    </table>
+  </details>
+<?php endif; ?>
   <?php if (!empty($resultat['reservable'])): ?>
     <form method="post" action="/reserver" style="margin-top:12px">
       <?php foreach (['id_bungalow', 'nom_client', 'email', 'arrivee', 'depart', 'adultes', 'enfants'] as $c): ?>
