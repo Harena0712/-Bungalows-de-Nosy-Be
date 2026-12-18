@@ -6,15 +6,12 @@ namespace Bungalows;
 use PDO;
 final class Remises
 {
-    public static function pourcentageLongueDuree(int $nuits): int
+    private const LONGUE_DUREE = 'LONGUE_DUREE';
+    private const FIDELITE = 'FIDELITE';
+
+    public static function pourcentageLongueDuree(PDO $db, int $nuits): int
     {
-        if ($nuits >= 14) {
-            return 15;
-        }
-        if ($nuits >= 7) {
-            return 10;
-        }
-        return 0;
+        return self::pourcentageSelonSeuil($db, self::LONGUE_DUREE, $nuits);
     }
 
     public static function sejoursTermines(PDO $db, string $email, string $jour): int
@@ -33,17 +30,32 @@ final class Remises
         return (int) $requete->fetchColumn();
     }
 
-    public static function pourcentageFidelite(int $sejoursTermines, bool $uneNuitHauteSaison): int
+    public static function pourcentageFidelite(
+        PDO $db,
+        int $sejoursTermines,
+        bool $uneNuitHauteSaison
+    ): int
     {
         if ($uneNuitHauteSaison) {
             return 0;
         }
-        if ($sejoursTermines >= 5) {
-            return 8;
-        }
-        if ($sejoursTermines >= 2) {
-            return 5;
-        }
-        return 0;
+        return self::pourcentageSelonSeuil($db, self::FIDELITE, $sejoursTermines);
+    }
+
+    private static function pourcentageSelonSeuil(PDO $db, string $categorie, int $valeur): int
+    {
+        $requete = $db->prepare(
+            'SELECT pourcentage FROM regle_remise
+             WHERE categorie = :categorie AND seuil <= :valeur
+             ORDER BY seuil DESC
+             LIMIT 1'
+        );
+        $requete->execute([
+            'categorie' => $categorie,
+            'valeur' => $valeur,
+        ]);
+        $pourcentage = $requete->fetchColumn();
+
+        return $pourcentage === false ? 0 : (int) $pourcentage;
     }
 }
