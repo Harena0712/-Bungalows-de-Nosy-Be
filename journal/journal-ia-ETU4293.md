@@ -8,17 +8,20 @@
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` : le départ et l'arrivée du même jour étaient refusés | Tableau de l'énoncé : 4 cas sur 4, essai Ylang 14 → 16 janvier | `b73c0d8` |
-| 2 | 11h35 | Assistant X, modèle Y | Pourquoi `2027-2-5` est acceptée par ma validation | Gardée | Lecture stricte du format avec `Dates::lire` | Jeu d'essai « départ = arrivée » et essai avec `curl` | `91d2e6c` |
-| 3 | 15h05 | Assistant X, modèle Y | Seuils d'annulation en haute saison | Modifiée | Seuil de 14 jours mal placé : refait avec ma table de décision | Annulations du 28 juillet et du 7 août 2027 | `2a6b9c0` |
+| 0 | 13h40 | Assistant Claude, Sonnet 5.5 | Fonctions de disponibilité : chevauchement de séjours, réservations `CONFIRMEE` seulement, fermetures avec les mêmes bornes | Gardée | Aucune | Test sur `/devis` : erreur 500 | `bdc6998` |
+| 1 | 13h50 | Assistant Claude, Sonnet 5.5 | Appeler ces fonctions dans `Devis.php` pour vérifier la disponibilité | Gardée | Méthodes de `Devis` passées en `public` | *(à compléter)* | *(à compléter)* |
+| 2 | 14h00 | Assistant Claude, Sonnet 5.5 | Trouver la cause de l'erreur 500 sur `/devis` | Modifiée | `bungalow_id` remplacé par `id_bungalow` dans `Disponibilite.php` | Erreur 500 corrigée : *(à confirmer après relance)* | `7be4770` |
+| 3 | | | | | | | |
 
-## Bilan personnel
 
-1. L'IA a proposé `<=` pour le chevauchement. Je l'ai repéré avec le tableau fait à la main avant de coder : le cas « 10 → 14 et 14 → 16 » devait donner « pas de chevauchement ».
-2. J'ai compris pourquoi la comparaison de textes `AAAA-MM-JJ` fonctionne pour les dates.
-3. R14 : seule la nuit d'arrivée décide de la saison de l'annulation, pas le reste du séjour.
+
+## Bilan personnel (trois à cinq lignes)
+
+1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
+2. Une chose comprise grâce à elle :
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
 
 ## Déclaration
 
-- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [x] Je peux expliquer l'ensemble du code livré.
+- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [ ] Je peux expliquer l'ensemble du code livré.
