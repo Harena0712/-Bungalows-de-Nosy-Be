@@ -13,6 +13,7 @@
 | 3 | 18/12 14h40 | 2 | Fonction remise de longue durée (R8) | `debdb4e` | 6 nuits : 0 % ; 7 nuits : 10 % ; 14 nuits : 15 % | pourcentageLongueDuree ajoutée dans Remises.php, nombre de nuits calculé avec Dates::ecartJours |
 | 4 | 18/12 14h50 | 2 | Fonction remise de fidélité (R9) | `358a379` | 1 séjour terminé : 0 % ; 2 : 5 % ; 5 : 8 % ; une nuit de haute saison : 0 % | sejoursTermines et pourcentageFidelite ajoutées dans Remises.php |
 | 5 | 18/12 15h10 | 2 | Remises R8 et R9 lues dans la table regle_remise | `1c45d53` | 6 nuits : 0 % ; 7 : 10 % ; 14 : 15 % ; 1 séjour terminé : 0 % ; 2 : 5 % ; 5 : 8 % ; haute saison : 0 % | Seuils et pourcentages déplacés du code vers la table regle_remise, avec une seule fonction pourcentageSelonSeuil pour les deux remises |
+| 6 | 18/12 15h15 | 2 | Taxe de séjour (R11) | `ee537dd` | 2 adultes, 3 nuits : 12 000 Ar ; 2 adultes, 7 nuits : 28 000 Ar ; 2 adultes, 10 nuits : 28 000 Ar ; 2 adultes et 3 enfants, 3 nuits : 12 000 Ar | Classe Taxe ajoutée avec montant : 2 000 Ar par adulte et par nuit, limitée aux 7 premières nuits |
 
 ## Relectures croisées
 
