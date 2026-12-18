@@ -16,6 +16,7 @@
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 - `Devis` : valider la demande (R1, R2, R3)
+- `Disponibilite` : verification de disponibilité d'une reservation (R2)
 
 ## Cas limites repérés (au moins 5)
 
@@ -40,8 +41,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. `arrivee1 < depart2 ET arrivee2 < depart1`, avec des comparaisons strictes
+2. Le départ libère le bungalow le matin et l'arrivée l'occupe le soir : aucune nuit n'est partagée. Exemple : une chambre d'hôtel libérée à 11 h et reprise à 15 h le même jour
 
 ## Bogue le plus instructif
 
